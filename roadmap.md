@@ -1,0 +1,4 @@
+- [x] Reproducir y corregir el bloqueo de acceso en /auth; sesión propia y recarga de /app verificadas.
+- [x] Eliminar únicamente los 17 alumnos autorizados y la foto anterior de demostración de la cuenta del solicitante.
+- [x] Verificar carga de alumnos, fotos visibles, avatar docente, logo escolar y archivos de evaluación; retirar datos de prueba.
+- [ ] Publicar la corrección: pendiente de autorización del usuario.

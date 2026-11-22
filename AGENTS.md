@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - All schema changes go through the Lovable Database migration tool (Drizzle). The seven app tables predate it, so only additive changes are allowed and existing tables must never be dropped, renamed, or recreated.
+- Check connection configuration through the generated client's initialization, not independent environment reads; hosted builds bind configuration to the client.
