@@ -22,6 +22,12 @@ export interface AlumnoBasico {
   id: string;
   nombre: string;
   foto_path?: string | null;
+  nombre_pila?: string | null;
+  apellido_paterno?: string | null;
+  apellido_materno?: string | null;
+  curp?: string | null;
+  fecha_nacimiento?: string | null;
+  sexo?: string | null;
 }
 
 export function inicialesDe(nombre: string): string {
@@ -64,7 +70,7 @@ export function usePerfil() {
 
       const [perfilRes, alumnosRes] = await Promise.all([
         supabase.from("profiles").select("*").eq("user_id", user.id).limit(1),
-        supabase.from("alumnos").select("id, nombre, foto_path").eq("user_id", user.id).order("nombre"),
+        supabase.from("alumnos").select("id, nombre, foto_path, nombre_pila, apellido_paterno, apellido_materno, curp, fecha_nacimiento, sexo").eq("user_id", user.id).order("nombre"),
       ]);
 
       if (perfilRes.error) throw perfilRes.error;

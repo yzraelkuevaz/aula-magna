@@ -27,6 +27,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descripcion?: string | null
@@ -55,29 +56,48 @@ export type Database = {
       }
       alumnos: {
         Row: {
+          apellido_materno: string | null
+          apellido_paterno: string | null
           created_at: string
+          curp: string | null
+          fecha_nacimiento: string | null
           foto_path: string | null
           id: string
           nombre: string
+          nombre_pila: string | null
           notas: string | null
+          sexo: string | null
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
+          apellido_materno?: string | null
+          apellido_paterno?: string | null
           created_at?: string
+          curp?: string | null
+          fecha_nacimiento?: string | null
           foto_path?: string | null
           id?: string
           nombre: string
+          nombre_pila?: string | null
           notas?: string | null
+          sexo?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          apellido_materno?: string | null
+          apellido_paterno?: string | null
           created_at?: string
+          curp?: string | null
+          fecha_nacimiento?: string | null
           foto_path?: string | null
           id?: string
           nombre?: string
+          nombre_pila?: string | null
           notas?: string | null
+          sexo?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -94,6 +114,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           alumno_id: string
           created_at?: string
@@ -140,6 +161,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           alumno_id?: string | null
           alumno_nombre?: string | null
@@ -183,6 +205,7 @@ export type Database = {
       evaluaciones_archivos: {
         Row: {
           alumno_id: string | null
+          categoria: string
           created_at: string
           file_name: string
           file_path: string
@@ -192,8 +215,10 @@ export type Database = {
           titulo: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           alumno_id?: string | null
+          categoria?: string
           created_at?: string
           file_name: string
           file_path: string
@@ -205,6 +230,7 @@ export type Database = {
         }
         Update: {
           alumno_id?: string | null
+          categoria?: string
           created_at?: string
           file_name?: string
           file_path?: string
@@ -237,6 +263,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           codigo: string
@@ -290,6 +317,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_path?: string | null
           avatar_url?: string | null
@@ -358,6 +386,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
@@ -392,7 +421,10 @@ export type Database = {
     }
     Functions: {
       redimir_licencia: { Args: { p_codigo: string }; Returns: Json }
-      tiene_licencia_activa: { Args: never; Returns: boolean }
+      tiene_licencia_activa: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

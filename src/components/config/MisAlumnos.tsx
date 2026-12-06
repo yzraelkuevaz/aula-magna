@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, Images, Loader2, Trash2, UserPlus, X } from "lucide-react";
+import { Camera, Images, Loader2, Trash2, X } from "lucide-react";
+import { AltaAlumno } from "@/components/config/AltaAlumno";
+import type { AlumnoBasico } from "@/lib/perfil";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
-export interface AlumnoConFoto {
-  id: string;
-  nombre: string;
-  foto_path?: string | null;
-}
+export type AlumnoConFoto = AlumnoBasico;
 
 const BUCKET = "alumnos-fotos";
 
@@ -28,7 +26,6 @@ export function MisAlumnos({
   alumnos: AlumnoConFoto[];
   onChanged: () => void;
 }) {
-  const [nuevoAlumno, setNuevoAlumno] = useState("");
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [subiendo, setSubiendo] = useState<string | null>(null);
   const [grupal, setGrupal] = useState(false);
@@ -52,18 +49,9 @@ export function MisAlumnos({
     })();
   }, [alumnos]);
 
-  const agregarAlumno = async () => {
-    const nombre = nuevoAlumno.trim();
-    if (!nombre) return;
-    const { error } = await supabase.from("alumnos").insert({ nombre, user_id: userId });
-    if (error) return toast.error("No se pudo agregar el alumno");
-    setNuevoAlumno("");
-    toast.success("Alumno agregado");
-    onChanged();
-  };
-
   const borrarAlumno = async (id: string) => {
-    const { error } = await supabase.from("alumnos").delete().eq("id", id);
+    if (!confirm("¿Eliminar este alumno? Esta acción no se puede deshacer.")) return;
+    const { error } = await supabase.from("alumnos").delete().eq("id", id).eq("user_id", userId);
     if (error) return toast.error("No se pudo eliminar");
     onChanged();
   };
@@ -78,9 +66,8 @@ export function MisAlumnos({
     if (error) throw error;
     const { error: e2 } = await supabase
       .from("alumnos")
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .update({ foto_path: path } as any)
-      .eq("id", alumnoId);
+      .update({ foto_path: path })
+      .eq("id", alumnoId).eq("user_id", userId);
     if (e2) throw e2;
   };
 
@@ -105,9 +92,8 @@ export function MisAlumnos({
       await supabase.storage.from(BUCKET).remove([alumno.foto_path]);
       await supabase
         .from("alumnos")
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .update({ foto_path: null } as any)
-        .eq("id", alumno.id);
+        .update({ foto_path: null })
+        .eq("id", alumno.id).eq("user_id", userId);
       onChanged();
     } finally {
       setSubiendo(null);
@@ -147,29 +133,13 @@ export function MisAlumnos({
   };
 
   return (
-    <section className="rounded-3xl glass-strong p-6 space-y-5">
+    <section className="py-6 space-y-5">
       <div className="flex items-baseline justify-between gap-3 flex-wrap">
         <h2 className="font-serif text-xl text-ink">Mis alumnos · {alumnos.length}</h2>
         <span className="text-xs text-ink-soft">{conFoto} con foto</span>
       </div>
 
-      <div className="flex gap-2">
-        <input
-          value={nuevoAlumno}
-          onChange={(e) => setNuevoAlumno(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && agregarAlumno()}
-          aria-label="Nombre del nuevo alumno"
-          placeholder="Nombre del alumno"
-          className="flex-1 h-11 px-4 rounded-xl bg-primary/5 border border-border focus:outline-none focus:border-[var(--neon-coral)]/40 text-sm text-ink placeholder:text-ink-soft/60"
-        />
-        <button
-          onClick={agregarAlumno}
-          aria-label="Agregar alumno"
-          className="inline-flex items-center gap-2 h-11 px-4 rounded-xl glass hover:border-border text-sm text-ink"
-        >
-          <UserPlus className="h-4 w-4" aria-hidden="true" /> Agregar
-        </button>
-      </div>
+      <AltaAlumno userId={userId} onChanged={onChanged} />
 
       {/* Carga grupal de fotos */}
       <div className="rounded-2xl border border-dashed border-border p-5 text-center">
@@ -222,7 +192,7 @@ export function MisAlumnos({
                 )}
               </div>
 
-              <span className="flex-1 min-w-0 text-sm text-ink truncate">{a.nombre}</span>
+              <div className="flex-1 min-w-0 text-sm text-ink"><span className="block break-words">{a.nombre}</span><span className="block text-xs text-ink-soft break-words">{[a.curp, a.fecha_nacimiento, a.sexo].filter(Boolean).join(" · ")}</span></div>
 
               <label
                 className="h-9 px-3 inline-flex items-center gap-1.5 rounded-lg glass text-xs text-ink cursor-pointer hover:border-border"

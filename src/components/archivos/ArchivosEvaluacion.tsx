@@ -17,7 +17,8 @@ interface Archivo {
 }
 
 /** Archivos de evaluación reales del docente (exámenes, rúbricas, listas de cotejo, etc.). */
-export function ArchivosEvaluacion({ userId, alumnos }: { userId: string; alumnos: AlumnoBasico[] }) {
+export function ArchivosEvaluacion({ userId, alumnos, categoria = "evaluaciones", query = "" }: { userId: string; alumnos: AlumnoBasico[]; categoria?: "evaluaciones" | "planeaciones" | "biblioteca"; query?: string }) {
+  const nombreModulo = categoria === "planeaciones" ? "Planeaciones" : categoria === "biblioteca" ? "Biblioteca Viva" : "Centro de Evaluación";
   const [items, setItems] = useState<Archivo[]>([]);
   const [loading, setLoading] = useState(true);
   const [titulo, setTitulo] = useState("");
@@ -30,11 +31,12 @@ export function ArchivosEvaluacion({ userId, alumnos }: { userId: string; alumno
       .from("evaluaciones_archivos")
       .select("id, titulo, file_path, file_name, size_bytes, alumno_id, created_at")
       .eq("user_id", userId)
+      .eq("categoria", categoria)
       .order("created_at", { ascending: false });
     if (error) toast.error("No se pudieron cargar tus archivos");
     setItems((data as Archivo[]) ?? []);
     setLoading(false);
-  }, [userId]);
+  }, [userId, categoria]);
 
   useEffect(() => {
     void cargar();
@@ -46,11 +48,12 @@ export function ArchivosEvaluacion({ userId, alumnos }: { userId: string; alumno
     let ok = 0;
     for (const file of Array.from(files)) {
       const limpio = file.name.replace(/[^\w.\-]+/g, "_");
-      const path = `${userId}/evaluaciones/${Date.now()}-${limpio}`;
+      const path = `${userId}/${categoria}/${crypto.randomUUID()}-${limpio}`;
       const up = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined });
       if (up.error) continue;
       const { error } = await supabase.from("evaluaciones_archivos").insert({
         user_id: userId,
+        categoria,
         alumno_id: alumnoId || null,
         titulo: titulo.trim() || file.name.replace(/\.[^.]+$/, ""),
         file_path: path,
@@ -87,8 +90,7 @@ export function ArchivosEvaluacion({ userId, alumnos }: { userId: string; alumno
   return (
     <div className="px-5 lg:px-8 py-6 max-w-4xl space-y-6">
       <header>
-        <h1 className="font-serif text-3xl text-ink">Centro de Evaluación</h1>
-        <p className="text-sm text-ink-soft mt-1">Tus archivos de evaluación: exámenes, rúbricas, listas de cotejo, reportes.</p>
+        <h1 className="font-serif text-3xl text-ink">{nombreModulo}</h1>
       </header>
 
       <section className="rounded-3xl glass-strong p-6 space-y-3">
@@ -125,10 +127,10 @@ export function ArchivosEvaluacion({ userId, alumnos }: { userId: string; alumno
         {loading ? (
           <Loader2 className="h-5 w-5 animate-spin text-ink-soft" aria-hidden="true" />
         ) : items.length === 0 ? (
-          <p className="text-sm text-ink-soft">Aún no has subido archivos de evaluación.</p>
+          <p className="text-sm text-ink-soft">Aún no has subido archivos.</p>
         ) : (
           <ul className="divide-y divide-border">
-            {items.map((a) => (
+            {items.filter((a) => `${a.titulo} ${a.file_name}`.toLowerCase().includes(query.trim().toLowerCase())).map((a) => (
               <li key={a.id} className="py-3 flex items-center gap-3">
                 <FileText className="h-5 w-5 text-ink-soft shrink-0" aria-hidden="true" />
                 <div className="flex-1 min-w-0">

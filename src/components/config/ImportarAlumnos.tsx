@@ -1,71 +1,47 @@
 import { useState } from "react";
-import { FileUp, Loader2, ListPlus } from "lucide-react";
+import { Download, FileUp, Loader2, ListPlus } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { parseNombresAlumnos } from "@/lib/importar-alumnos";
+import { COLUMNAS_ALUMNOS, parseAlumnosCSV, type DatosAlumno } from "@/lib/importar-alumnos";
+import type { AlumnoBasico } from "@/lib/perfil";
 
-/** Carga de la lista de alumnos: pegar nombres o subir un archivo CSV/TXT. */
-export function ImportarAlumnos({
-  userId, existentes, onChanged,
-}: {
-  userId: string;
-  existentes: string[];
-  onChanged: () => void;
-}) {
+export function ImportarAlumnos({ userId, existentes, onChanged }: { userId: string; existentes: AlumnoBasico[]; onChanged: () => void }) {
   const [texto, setTexto] = useState("");
   const [busy, setBusy] = useState(false);
-
-  const importar = async (fuente: string) => {
-    const ya = new Set(existentes.map((n) => n.toLowerCase()));
-    const nuevos = parseNombresAlumnos(fuente).filter((n) => !ya.has(n.toLowerCase()));
-    if (nuevos.length === 0) return toast.error("No encontré nombres nuevos en la lista");
-    setBusy(true);
-    const { error } = await supabase.from("alumnos").insert(nuevos.map((nombre) => ({ nombre, user_id: userId })));
-    setBusy(false);
-    if (error) return toast.error("No se pudo cargar la lista");
-    toast.success(`${nuevos.length} alumno(s) agregados`);
-    setTexto("");
-    onChanged();
+  const [preview, setPreview] = useState<DatosAlumno[]>([]);
+  const [errores, setErrores] = useState<string[]>([]);
+  const revisar = (fuente: string) => {
+    setTexto(fuente);
+    const parsed = parseAlumnosCSV(fuente);
+    const repetidos = parsed.alumnos.filter((a) => existentes.some((e) => a.curp ? e.curp === a.curp : e.nombre.trim().toLowerCase() === a.nombre.toLowerCase()));
+    setPreview(parsed.alumnos);
+    setErrores([...parsed.errores, ...repetidos.map((a) => `${a.nombre}: ya está registrado; no se reemplazará`)]);
   };
-
-  return (
-    <section className="rounded-3xl glass-strong p-6 space-y-3">
-      <h2 className="font-serif text-xl text-ink">Cargar lista de alumnos</h2>
-      <p className="text-xs text-ink-soft">
-        Pega un nombre por renglón o sube un archivo CSV (de Excel: “Guardar como CSV”). Se usa la primera columna.
-      </p>
-      <textarea
-        value={texto}
-        onChange={(e) => setTexto(e.target.value)}
-        rows={5}
-        aria-label="Lista de alumnos"
-        placeholder={"Ana López García\nLuis Pérez Ramírez"}
-        className="w-full p-3 rounded-xl bg-primary/5 border border-border text-sm text-ink focus:outline-none"
-      />
-      <div className="flex flex-wrap gap-2">
-        <button
-          onClick={() => void importar(texto)}
-          disabled={busy || !texto.trim()}
-          className="inline-flex items-center gap-2 h-10 px-4 rounded-xl text-sm font-semibold text-white disabled:opacity-50"
-          style={{ background: "var(--gradient-neon)" }}
-        >
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ListPlus className="h-4 w-4" aria-hidden="true" />}
-          Agregar lista
-        </button>
-        <label className="inline-flex items-center gap-2 h-10 px-4 rounded-xl glass text-sm text-ink cursor-pointer">
-          <FileUp className="h-4 w-4" aria-hidden="true" /> Subir CSV / TXT
-          <input
-            type="file"
-            accept=".csv,.txt,text/csv,text/plain"
-            className="hidden"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              e.target.value = "";
-              if (f) await importar(await f.text());
-            }}
-          />
-        </label>
-      </div>
-    </section>
-  );
+  const importar = async () => {
+    if (!preview.length || errores.length) return;
+    setBusy(true);
+    try {
+      const { error } = await supabase.from("alumnos").insert(preview.map((a) => ({ ...a, user_id: userId })));
+      if (error) throw error;
+      toast.success(`${preview.length} alumno(s) registrados`);
+      setTexto(""); setPreview([]); setErrores([]); onChanged();
+    } catch { toast.error("No se pudo cargar la lista; no vuelvas a intentarlo sin revisar tus alumnos"); }
+    finally { setBusy(false); }
+  };
+  const plantilla = () => {
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + COLUMNAS_ALUMNOS.join(",") + "\r\n"], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = "alumnos-sied-mx.csv"; a.click(); URL.revokeObjectURL(url);
+  };
+  return <section className="py-6 border-b border-border space-y-4">
+    <h2 className="font-serif text-xl text-ink">Cargar lista de alumnos</h2>
+    <div className="flex flex-wrap gap-2">
+      <Button variant="outline" onClick={plantilla}><Download /> Descargar plantilla CSV</Button>
+      <Button asChild variant="outline"><label className="cursor-pointer"><FileUp /> Subir CSV<input aria-label="Subir CSV de alumnos" type="file" accept=".csv,text/csv" className="hidden" disabled={busy} onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) revisar(await f.text()); }} /></label></Button>
+    </div>
+    <textarea aria-label="Lista de alumnos" value={texto} onChange={(e) => revisar(e.target.value)} rows={4} placeholder={COLUMNAS_ALUMNOS.join(",")} className="w-full p-3 rounded-lg bg-background border border-border text-sm text-ink" />
+    {errores.length > 0 && <ul role="alert" className="text-sm text-destructive space-y-1">{errores.map((error, i) => <li key={i}>{error}</li>)}</ul>}
+    {preview.length > 0 && <div className="overflow-x-auto"><table className="w-full text-xs text-left"><thead><tr>{COLUMNAS_ALUMNOS.map((c) => <th key={c} className="p-2 border-b border-border whitespace-nowrap">{c}</th>)}</tr></thead><tbody>{preview.map((a, i) => <tr key={i}>{[a.nombre_pila, a.apellido_paterno, a.apellido_materno, a.curp, a.fecha_nacimiento, a.sexo].map((v, j) => <td key={j} className="p-2 border-b border-border whitespace-nowrap">{v || "—"}</td>)}</tr>)}</tbody></table></div>}
+    <Button disabled={busy || !preview.length || errores.length > 0} onClick={() => void importar()}>{busy ? <Loader2 className="animate-spin" /> : <ListPlus />} Agregar lista{preview.length ? ` (${preview.length})` : ""}</Button>
+  </section>;
 }

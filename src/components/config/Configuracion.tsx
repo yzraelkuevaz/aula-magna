@@ -85,7 +85,7 @@ export function Configuracion({
 
       <ImagenesPerfil userId={perfil.user_id} avatarPath={perfil.avatar_path} logoPath={perfil.logo_path} onChanged={onSaved} />
 
-      <ImportarAlumnos userId={perfil.user_id} existentes={alumnos.map((a) => a.nombre)} onChanged={onSaved} />
+      <ImportarAlumnos userId={perfil.user_id} existentes={alumnos} onChanged={onSaved} />
 
       <MisAlumnos userId={perfil.user_id} alumnos={alumnos} onChanged={onSaved} />
 
