@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Camera, Images, Loader2, Trash2, X } from "lucide-react";
 import { AltaAlumno } from "@/components/config/AltaAlumno";
+import { EliminarGrupo } from "@/components/config/EliminarGrupo";
 import type { AlumnoBasico } from "@/lib/perfil";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -136,7 +137,7 @@ export function MisAlumnos({
     <section className="py-6 space-y-5">
       <div className="flex items-baseline justify-between gap-3 flex-wrap">
         <h2 className="font-serif text-xl text-ink">Mis alumnos · {alumnos.length}</h2>
-        <span className="text-xs text-ink-soft">{conFoto} con foto</span>
+        <div className="flex flex-wrap items-center gap-3"><span className="text-xs text-ink-soft">{conFoto} con foto</span><EliminarGrupo userId={userId} total={alumnos.length} onChanged={onChanged} /></div>
       </div>
 
       <AltaAlumno userId={userId} onChanged={onChanged} />

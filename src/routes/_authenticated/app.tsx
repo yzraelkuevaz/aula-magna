@@ -175,7 +175,7 @@ function AppShell() {
           <Configuracion perfil={perfil} email={email} alumnos={alumnos} onSaved={recargar} />
         ) : showAula ? (
           <>
-            <MiAula onAskAI={openAI} />
+            <MiAula onAskAI={openAI} onRegistro={() => handleSelect("config")} />
           </>
         ) : showEvaluacion ? (
           <ArchivosEvaluacion userId={perfil.user_id} alumnos={alumnos} />

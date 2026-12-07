@@ -3,5 +3,8 @@
 - [x] Verificar carga de alumnos, fotos visibles, avatar docente, logo escolar y archivos de evaluación; retirar datos de prueba.
 - [x] Publicar la corrección: publicación solicitada con autorización del usuario.
 - [ ] Sustituir ejemplos visibles por pantallas de datos reales, sin eliminar registros.
-- [ ] Cargar y registrar alumnos con nombre, apellido paterno, apellido materno, CURP, fecha de nacimiento y sexo mediante CSV y alta individual.
+- [x] Cargar y registrar alumnos con nombre, apellido paterno, apellido materno, CURP, fecha de nacimiento y sexo mediante CSV y alta individual.
 - [ ] Verificar persistencia de alumnos y archivos con una cuenta de prueba.
+- [x] Corregir el botón de registro para abrir la carga real de alumnos.
+- [x] Añadir eliminación del grupo con confirmación, limitada a la cuenta docente.
+- [x] Probar carga, cancelación y eliminación del grupo con una cuenta de prueba.

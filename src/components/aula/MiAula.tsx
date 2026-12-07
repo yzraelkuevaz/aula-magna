@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Users, CalendarDays, ClipboardCheck, AlertTriangle, Cake, Bell, TrendingUp,
   BookOpen, ScrollText, Gavel, NotebookPen, ShieldAlert, Backpack, FolderKanban,
@@ -91,7 +92,7 @@ function Btn3D({ children, variant = "default", onClick, className = "" }: {
 
 /* ---------- header ---------- */
 
-function AulaHeader({ onAskAI }: { onAskAI: () => void }) {
+function AulaHeader({ onAskAI, onRegistro }: { onAskAI: () => void; onRegistro: () => void }) {
   return (
     <div className="relative overflow-hidden rounded-3xl glass-strong border border-border p-6 lg:p-8 mb-6">
       <div
@@ -111,7 +112,7 @@ function AulaHeader({ onAskAI }: { onAskAI: () => void }) {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Btn3D><Plus className="h-4 w-4" /> Nuevo registro</Btn3D>
+          <Button variant="outline" onClick={onRegistro}><Plus className="h-4 w-4" /> Cargar registro</Button>
           <Btn3D variant="primary" onClick={onAskAI}><Sparkles className="h-4 w-4" /> Asistente Pedagógico</Btn3D>
         </div>
       </div>
@@ -868,12 +869,12 @@ function Repositorio() {
 
 /* ---------- root ---------- */
 
-export function MiAula({ onAskAI }: { onAskAI: () => void }) {
+export function MiAula({ onAskAI, onRegistro }: { onAskAI: () => void; onRegistro: () => void }) {
   const [current, setCurrent] = useState<SectionKey>("resumen");
 
   return (
     <div className="px-4 lg:px-8 py-6 max-w-[1500px] mx-auto">
-      <AulaHeader onAskAI={onAskAI} />
+      <AulaHeader onAskAI={onAskAI} onRegistro={onRegistro} />
       <SectionNav current={current} onChange={setCurrent} />
       <div className="animate-in fade-in slide-in-from-bottom-2 duration-300" key={current}>
         {current === "resumen" && <Resumen />}
