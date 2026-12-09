@@ -14,6 +14,7 @@ interface NavItem {
 const items: NavItem[] = [
   { key: "escritorio", label: "Escritorio", icon: Home },
   { key: "aula", label: "Mi Aula", icon: GraduationCap },
+  { key: "asistencia", label: "Asistencia", icon: CheckSquare },
   { key: "planeaciones", label: "Planeaciones", icon: ClipboardList },
   { key: "evaluaciones", label: "Evaluaciones", icon: CheckSquare },
   { key: "biblioteca", label: "Biblioteca", icon: BookOpen },

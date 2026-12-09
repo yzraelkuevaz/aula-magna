@@ -18,6 +18,7 @@ import { Planeaciones } from "@/components/planeaciones/Planeaciones";
 import { ModuloPendiente } from "@/components/shared/ModuloPendiente";
 import { Configuracion } from "@/components/config/Configuracion";
 import { ArchivosEvaluacion } from "@/components/archivos/ArchivosEvaluacion";
+import { Asistencia } from "@/components/asistencia/Asistencia";
 import { GuiaPasoAPaso } from "@/components/shared/GuiaPasoAPaso";
 import { BackendErrorState } from "@/components/shared/BackendErrorState";
 import { useLicencia } from "@/lib/licencia";
@@ -171,6 +172,8 @@ function AppShell() {
             nombre={nombre}
             totalAlumnos={alumnos.length}
           />
+        ) : active === "asistencia" ? (
+          <Asistencia userId={perfil.user_id} alumnos={alumnos} grupo={grupoLabel(perfil)} />
         ) : showConfig ? (
           <Configuracion perfil={perfil} email={email} alumnos={alumnos} onSaved={recargar} />
         ) : showAula ? (
