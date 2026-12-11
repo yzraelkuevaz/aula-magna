@@ -7,4 +7,5 @@
 - [ ] Verificar persistencia de alumnos y archivos con una cuenta de prueba.
 - [x] Corregir el botón de registro para abrir la carga real de alumnos.
 - [x] Añadir eliminación del grupo con confirmación, limitada a la cuenta docente.
-- [x] Probar carga, cancelación y eliminación del grupo con una cuenta de prueba.
+- [x] Probar carga, cancelación y eliminación del grupo con una cuenta de prueba.- [ ] Aviso diario al celular para tomar lista (espera conexión de notificaciones).
+- [ ] Dar uso real a las evaluaciones (espera respuesta del docente sobre qué hacer con ellas).
