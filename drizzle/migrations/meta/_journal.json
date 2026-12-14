@@ -29,6 +29,13 @@
       "when": 1796589625387,
       "tag": "0003_datos_reales_alumnos_archivos",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797208906010,
+      "tag": "0004_dispositivos_notificaciones",
+      "breakpoints": true
     }
   ]
 }

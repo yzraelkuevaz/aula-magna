@@ -1,7 +1,7 @@
 import {
   Home, GraduationCap, ClipboardList, CheckSquare, Camera, BookOpen, Scale,
   FileText, Notebook, FolderOpen, Sparkles, Users, MonitorPlay, BarChart3,
-  Settings, CalendarDays,
+  Settings, CalendarDays, Bell,
 } from "lucide-react";
 
 interface NavItem {
@@ -15,6 +15,7 @@ const items: NavItem[] = [
   { key: "escritorio", label: "Escritorio", icon: Home },
   { key: "aula", label: "Mi Aula", icon: GraduationCap },
   { key: "asistencia", label: "Asistencia", icon: CheckSquare },
+  { key: "notificaciones", label: "Notificaciones", icon: Bell },
   { key: "planeaciones", label: "Planeaciones", icon: ClipboardList },
   { key: "evaluaciones", label: "Evaluaciones", icon: CheckSquare },
   { key: "biblioteca", label: "Biblioteca", icon: BookOpen },

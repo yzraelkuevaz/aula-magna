@@ -1,0 +1,13 @@
+CREATE TABLE public.notificaciones_dispositivos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, token text NOT NULL UNIQUE, nombre text NOT NULL, activo boolean NOT NULL DEFAULT true, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.notificaciones_dispositivos TO authenticated;
+GRANT ALL ON public.notificaciones_dispositivos TO service_role;
+ALTER TABLE public.notificaciones_dispositivos ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Docente administra dispositivos propios" ON public.notificaciones_dispositivos FOR ALL TO authenticated USING (user_id=(select auth.uid())) WITH CHECK (user_id=(select auth.uid()));
+CREATE POLICY "Licencia para dispositivos" ON public.notificaciones_dispositivos AS RESTRICTIVE FOR ALL TO authenticated USING ((select public.tiene_licencia_activa())) WITH CHECK ((select public.tiene_licencia_activa()));
+CREATE INDEX notificaciones_dispositivos_user_idx ON public.notificaciones_dispositivos(user_id,created_at DESC);
+CREATE TABLE public.notificaciones_envios (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, titulo text NOT NULL, mensaje text NOT NULL, destino text NOT NULL DEFAULT 'asistencia', estado text NOT NULL, enviados integer NOT NULL DEFAULT 0, fallidos integer NOT NULL DEFAULT 0, detalle text, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.notificaciones_envios TO authenticated;
+GRANT ALL ON public.notificaciones_envios TO service_role;
+ALTER TABLE public.notificaciones_envios ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Docente consulta envios propios" ON public.notificaciones_envios FOR SELECT TO authenticated USING (user_id=(select auth.uid()) AND (select public.tiene_licencia_activa()));
+CREATE INDEX notificaciones_envios_user_idx ON public.notificaciones_envios(user_id,created_at DESC);

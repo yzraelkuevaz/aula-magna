@@ -19,6 +19,8 @@ import { ModuloPendiente } from "@/components/shared/ModuloPendiente";
 import { Configuracion } from "@/components/config/Configuracion";
 import { ArchivosEvaluacion } from "@/components/archivos/ArchivosEvaluacion";
 import { Asistencia } from "@/components/asistencia/Asistencia";
+import { AvisosPrimerPlano } from "@/components/notificaciones/AvisosPrimerPlano";
+import { destinoSeguro } from "@/lib/notificaciones";
 import { GuiaPasoAPaso } from "@/components/shared/GuiaPasoAPaso";
 import { BackendErrorState } from "@/components/shared/BackendErrorState";
 import { useLicencia } from "@/lib/licencia";
@@ -72,6 +74,11 @@ function AppShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
+    const destino = new URLSearchParams(window.location.search).get("aviso");
+    if (destino) setActive(destinoSeguro(destino));
+  }, []);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -112,6 +119,10 @@ function AppShell() {
 
   // "ia" no es una pantalla: abre el panel del IAsistente y mantiene la vista actual.
   const handleSelect = (key: string) => {
+    if (key === "notificaciones") {
+      void navigate({ to: "/notificaciones" });
+      return;
+    }
     if (key === "ia") {
       setAiOpen(true);
       return;
@@ -143,6 +154,7 @@ function AppShell() {
 
   return (
     <div className="min-h-screen flex bg-background text-foreground">
+      <AvisosPrimerPlano onNavigate={handleSelect} />
       <Sidebar active={active} onSelect={handleSelect} />
 
       <main className="flex-1 min-w-0">

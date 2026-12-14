@@ -290,6 +290,77 @@ export type Database = {
         }
         Relationships: []
       }
+      notificaciones_dispositivos: {
+        Row: {
+          activo: boolean
+          created_at: string
+          id: string
+          nombre: string
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          created_at?: string
+          id?: string
+          nombre: string
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          activo?: boolean
+          created_at?: string
+          id?: string
+          nombre?: string
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      notificaciones_envios: {
+        Row: {
+          created_at: string
+          destino: string
+          detalle: string | null
+          enviados: number
+          estado: string
+          fallidos: number
+          id: string
+          mensaje: string
+          titulo: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          destino?: string
+          detalle?: string | null
+          enviados?: number
+          estado: string
+          fallidos?: number
+          id?: string
+          mensaje: string
+          titulo: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          destino?: string
+          detalle?: string | null
+          enviados?: number
+          estado?: string
+          fallidos?: number
+          id?: string
+          mensaje?: string
+          titulo?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_path: string | null

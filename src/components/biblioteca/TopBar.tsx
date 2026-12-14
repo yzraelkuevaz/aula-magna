@@ -51,9 +51,8 @@ export function TopBar({ query, onQuery, onCommand, onNavigate, nombre, detalle,
         <div className="flex items-center gap-1.5">
           <IconBtn
             icon={Bell}
-            badge={3}
-            label="Notificaciones (próximamente)"
-            disabled
+            label="Abrir Centro de Notificaciones"
+            onClick={() => onNavigate?.("notificaciones")}
           />
           <IconBtn
             icon={Calendar}

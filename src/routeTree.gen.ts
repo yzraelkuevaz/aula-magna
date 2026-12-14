@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as EstadoRouteImport } from './routes/estado'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedLicenciaRouteImport } from './routes/_authenticated/licencia'
+import { Route as AuthenticatedNotificacionesRouteImport } from './routes/_authenticated/notificaciones'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 
 const IndexRoute = IndexRouteImport.update({
@@ -46,6 +47,12 @@ const AuthenticatedLicenciaRoute = AuthenticatedLicenciaRouteImport.update({
   path: '/licencia',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedNotificacionesRoute =
+  AuthenticatedNotificacionesRouteImport.update({
+    id: '/notificaciones',
+    path: '/notificaciones',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/estado': typeof EstadoRoute
   '/app': typeof AuthenticatedAppRoute
   '/licencia': typeof AuthenticatedLicenciaRoute
+  '/notificaciones': typeof AuthenticatedNotificacionesRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
 }
 export interface FileRoutesByTo {
@@ -66,6 +74,7 @@ export interface FileRoutesByTo {
   '/estado': typeof EstadoRoute
   '/app': typeof AuthenticatedAppRoute
   '/licencia': typeof AuthenticatedLicenciaRoute
+  '/notificaciones': typeof AuthenticatedNotificacionesRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
 }
 export interface FileRoutesById {
@@ -76,13 +85,28 @@ export interface FileRoutesById {
   '/estado': typeof EstadoRoute
   '/_authenticated/app': typeof AuthenticatedAppRoute
   '/_authenticated/licencia': typeof AuthenticatedLicenciaRoute
+  '/_authenticated/notificaciones': typeof AuthenticatedNotificacionesRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/estado' | '/app' | '/licencia' | '/onboarding'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/estado'
+    | '/app'
+    | '/licencia'
+    | '/notificaciones'
+    | '/onboarding'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/estado' | '/app' | '/licencia' | '/onboarding'
+  to:
+    | '/'
+    | '/auth'
+    | '/estado'
+    | '/app'
+    | '/licencia'
+    | '/notificaciones'
+    | '/onboarding'
   id:
     | '__root__'
     | '/'
@@ -91,6 +115,7 @@ export interface FileRouteTypes {
     | '/estado'
     | '/_authenticated/app'
     | '/_authenticated/licencia'
+    | '/_authenticated/notificaciones'
     | '/_authenticated/onboarding'
   fileRoutesById: FileRoutesById
 }
@@ -145,6 +170,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLicenciaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/notificaciones': {
+      id: '/_authenticated/notificaciones'
+      path: '/notificaciones'
+      fullPath: '/notificaciones'
+      preLoaderRoute: typeof AuthenticatedNotificacionesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/onboarding': {
       id: '/_authenticated/onboarding'
       path: '/onboarding'
@@ -158,12 +190,14 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAppRoute: typeof AuthenticatedAppRoute
   AuthenticatedLicenciaRoute: typeof AuthenticatedLicenciaRoute
+  AuthenticatedNotificacionesRoute: typeof AuthenticatedNotificacionesRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAppRoute: AuthenticatedAppRoute,
   AuthenticatedLicenciaRoute: AuthenticatedLicenciaRoute,
+  AuthenticatedNotificacionesRoute: AuthenticatedNotificacionesRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
 }
 
